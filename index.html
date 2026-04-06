@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>Interview Studio — AK</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg:       #07080f;
+  --bg2:      #0c0e18;
+  --bg3:      #11131f;
+  --bg4:      #171929;
+  --border:   rgba(255,255,255,0.07);
+  --border2:  rgba(255,255,255,0.12);
+  --text:     #e8eaf4;
+  --text2:    #8b90aa;
+  --text3:    #555a72;
+  --accent:   #6c63ff;
+  --accent2:  #00e5b0;
+  --accent3:  #ff6b9d;
+  --q-color:  #6c63ff;
+  --a-color:  #00e5b0;
+  --radius:   12px;
+  --radius2:  8px;
+  --font-size: 18px;
+  --sidebar-w: 280px;
+  --hl-yellow: #f9f070;
+  --hl-green:  #69ffb0;
+  --hl-cyan:   #70e8ff;
+  --hl-pink:   #ff70c8;
+  --hl-orange: #ffaa40;
+  --active-hl: var(--hl-yellow);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;background:var(--bg);}
+
+/* GRID BG */
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:
+    radial-gradient(circle, rgba(108,99,255,0.04) 1px, transparent 1px),
+    radial-gradient(circle, rgba(0,229,176,0.03) 1px, transparent 1px);
+  background-size:40px 40px, 80px 80px;
+  background-position:0 0, 20px 20px;
+}
+
+/* LAYOUT */
+#app{position:relative;z-index:1;height:100vh;display:flex;flex-direction:column;}
+
+/* ── TOPBAR ── */
+.topbar{
+  display:flex;align-items:center;gap:12px;
+  padding:0 20px;height:54px;
+  background:var(--bg2);
+  border-bottom:1px solid var(--border);
+  flex-shrink:0;
+}
+.logo{
+  font-family:'Syne',sans-serif;font-size:15px;font-weight:800;
+  color:var(--accent);letter-spacing:1.5px;white-space:nowrap;
+  display:flex;align-items:center;gap:8px;
+}
+.logo-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent);}
+.search-wrap{position:relative;flex:1;max-width:300px;}
+.search-wrap input{
+  width:100%;background:var(--bg3);border:1px solid var(--border);
+  border-radius:var(--radius2);padding:7px 12px 7px 32px;
+  font-family:'Inter',sans-serif;font-size:13px;color:var(--text);outline:none;
+  transition:.2s;
+}
+.search-wrap input:focus{border-color:var(--accent);background:var(--bg4);}
+.search-wrap input::placeholder{color:var(--text3);}
+.search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:13px;pointer-events:none;}
+.spacer{flex:1;}
+.top-btn{
+  display:flex;align-items:center;gap:6px;
+  background:var(--bg3);border:1px solid var(--border);
+  border-radius:var(--radius2);padding:6px 12px;
+  font-family:'Inter',sans-serif;font-size:12px;font-weight:500;
+  color:var(--text2);cursor:pointer;transition:.2s;white-space:nowrap;
+}
+.top-btn:hover{border-color:var(--border2);color:var(--text);background:var(--bg4);}
+.top-btn.accent{border-color:var(--accent);color:var(--accent);}
+.top-btn.accent:hover{background:rgba(108,99,255,.12);}
+#timerDisplay{
+  font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:600;
+  color:var(--accent2);background:var(--bg3);border:1px solid var(--border);
+  border-radius:var(--radius2);padding:6px 12px;letter-spacing:1px;
+}
+.icon{font-style:normal;font-size:14px;}
+
+/* ── WORKSPACE ── */
+.workspace{flex:1;display:flex;overflow:hidden;}
+
+/* ── SIDEBAR ── */
+.sidebar{
+  width:var(--sidebar-w);flex-shrink:0;
+  background:var(--bg2);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;overflow:hidden;
+  transition:width .3s ease, opacity .3s ease;
+}
+.sidebar.collapsed{width:0;opacity:0;pointer-events:none;}
+.sidebar-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 16px;border-bottom:1px solid var(--border);flex-shrink:0;
+}
+.sidebar-title{
+  font-family:'Syne',sans-serif;font-size:13px;font-weight:700;
+  color:var(--text2);letter-spacing:1.5px;text-transform:uppercase;
+}
+.add-btn{
+  width:28px;height:28px;border-radius:var(--radius2);
+  background:var(--accent);border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;color:#fff;font-weight:300;
+  transition:.15s;line-height:1;
+}
+.add-btn:hover{background:#7b72ff;transform:scale(1.08);}
+
+.q-list{flex:1;overflow-y:auto;padding:8px;}
+.q-list::-webkit-scrollbar{width:4px;}
+.q-list::-webkit-scrollbar-track{background:transparent;}
+.q-list::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px;}
+
+.q-item{
+  display:flex;align-items:flex-start;gap:8px;
+  padding:10px 12px;border-radius:var(--radius2);
+  cursor:pointer;margin-bottom:4px;
+  border:1px solid transparent;
+  transition:.15s;position:relative;
+}
+.q-item:hover{background:var(--bg3);border-color:var(--border);}
+.q-item.active{background:rgba(108,99,255,.12);border-color:rgba(108,99,255,.3);}
+.q-item.done-item .q-item-num::after{content:'✓';font-size:9px;}
+.q-item-num{
+  font-family:'IBM Plex Mono',monospace;font-size:11px;
+  color:var(--text3);min-width:22px;margin-top:2px;flex-shrink:0;
+}
+.q-item.active .q-item-num{color:var(--accent);}
+.q-item-text{
+  font-family:'Inter',sans-serif;font-size:12px;
+  color:var(--text2);line-height:1.45;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.q-item.active .q-item-text{color:var(--text);}
+.q-item-topic{
+  font-size:10px;font-family:'IBM Plex Mono',monospace;
+  color:var(--accent);background:rgba(108,99,255,.1);
+  border-radius:4px;padding:1px 6px;display:inline-block;margin-top:4px;
+}
+.q-item-del{
+  position:absolute;right:8px;top:8px;
+  opacity:0;font-size:11px;color:var(--text3);
+  background:var(--bg4);border:none;border-radius:4px;
+  padding:2px 5px;cursor:pointer;transition:.15s;
+}
+.q-item:hover .q-item-del{opacity:1;}
+.q-item-del:hover{color:#ff6b6b;}
+
+.empty-state{
+  text-align:center;padding:40px 20px;
+  font-family:'Inter',sans-serif;font-size:13px;color:var(--text3);
+}
+.empty-state .big{font-size:32px;margin-bottom:10px;}
+
+/* ── MAIN CONTENT ── */
+.content{
+  flex:1;display:flex;flex-direction:column;overflow:hidden;
+  background:var(--bg);
+}
+
+.content-header{
+  display:flex;align-items:center;gap:12px;
+  padding:14px 28px;border-bottom:1px solid var(--border);flex-shrink:0;
+}
+.q-counter{
+  font-family:'IBM Plex Mono',monospace;font-size:12px;
+  color:var(--text3);
+}
+.q-topic{
+  font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;
+  color:var(--accent);background:rgba(108,99,255,.12);
+  border:1px solid rgba(108,99,255,.25);border-radius:99px;padding:3px 10px;
+}
+.done-toggle{
+  margin-left:auto;display:flex;align-items:center;gap:6px;
+  font-family:'Inter',sans-serif;font-size:12px;color:var(--text3);
+  cursor:pointer;padding:5px 10px;border-radius:var(--radius2);
+  border:1px solid var(--border);background:transparent;transition:.15s;
+}
+.done-toggle:hover{border-color:var(--accent2);color:var(--accent2);}
+.done-toggle.marked{border-color:var(--accent2);color:var(--accent2);background:rgba(0,229,176,.08);}
+.edit-qbtn{
+  display:flex;align-items:center;gap:5px;
+  font-family:'Inter',sans-serif;font-size:12px;color:var(--text3);
+  cursor:pointer;padding:5px 10px;border-radius:var(--radius2);
+  border:1px solid var(--border);background:transparent;transition:.15s;
+}
+.edit-qbtn:hover{border-color:var(--border2);color:var(--text);}
+
+/* CARD AREA */
+.cards-area{
+  flex:1;overflow-y:auto;padding:24px 28px;
+  display:flex;flex-direction:column;gap:20px;
+}
+.cards-area::-webkit-scrollbar{width:6px;}
+.cards-area::-webkit-scrollbar-track{background:transparent;}
+.cards-area::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px;}
+
+.card{
+  background:var(--bg3);border:1px solid var(--border);
+  border-radius:var(--radius);overflow:hidden;
+}
+.card-label{
+  display:flex;align-items:center;gap:8px;
+  padding:10px 18px;border-bottom:1px solid var(--border);
+  font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:600;
+  letter-spacing:2px;text-transform:uppercase;
+}
+.card-q .card-label{color:var(--q-color);border-left:3px solid var(--q-color);}
+.card-a .card-label{color:var(--a-color);border-left:3px solid var(--a-color);}
+.card-n .card-label{color:var(--text3);border-left:3px solid var(--text3);}
+.card-label-dot{
+  width:6px;height:6px;border-radius:50%;flex-shrink:0;
+}
+.card-q .card-label-dot{background:var(--q-color);}
+.card-a .card-label-dot{background:var(--a-color);}
+
+.card-body{
+  padding:20px 20px;
+  font-family:'Inter',sans-serif;font-size:var(--font-size);
+  line-height:1.8;color:var(--text);
+  user-select:text;-webkit-user-select:text;
+  min-height:60px;word-break:break-word;
+}
+.card-body:focus{outline:none;}
+.card-q .card-body{font-weight:500;font-size:calc(var(--font-size) + 2px);}
+.card-n .card-body{font-size:calc(var(--font-size) - 3px);color:var(--text2);}
+
+/* HIGHLIGHTS */
+.card-body mark{border-radius:2px;padding:0 2px;}
+.hl-y{background:var(--hl-yellow)!important;color:#1a1a00!important;}
+.hl-g{background:var(--hl-green)!important;color:#001a0e!important;}
+.hl-c{background:var(--hl-cyan)!important;color:#001a22!important;}
+.hl-p{background:var(--hl-pink)!important;color:#2a0015!important;}
+.hl-o{background:var(--hl-orange)!important;color:#2a1000!important;}
+
+/* EMPTY CONTENT */
+.no-q{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-family:'Inter',sans-serif;color:var(--text3);gap:12px;
+}
+.no-q .big{font-size:48px;}
+.no-q h3{font-size:16px;font-weight:500;color:var(--text2);}
+.no-q p{font-size:13px;text-align:center;max-width:280px;line-height:1.6;}
+.no-q .cta{
+  margin-top:8px;padding:10px 22px;border-radius:var(--radius2);
+  background:var(--accent);border:none;color:#fff;
+  font-family:'Inter',sans-serif;font-size:14px;font-weight:600;
+  cursor:pointer;transition:.15s;
+}
+.no-q .cta:hover{background:#7b72ff;}
+
+/* ── TOOLBAR ── */
+.toolbar{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 20px;background:var(--bg2);
+  border-top:1px solid var(--border);flex-shrink:0;
+  flex-wrap:wrap;
+}
+
+.toolbar-group{display:flex;align-items:center;gap:6px;}
+.toolbar-sep{width:1px;height:24px;background:var(--border);flex-shrink:0;}
+.toolbar-label{
+  font-family:'IBM Plex Mono',monospace;font-size:10px;
+  color:var(--text3);letter-spacing:1px;text-transform:uppercase;white-space:nowrap;
+}
+
+/* HIGHLIGHT COLORS */
+.hl-picker{
+  display:flex;align-items:center;gap:5px;
+  background:var(--bg3);border:1px solid var(--border);
+  border-radius:var(--radius2);padding:5px 8px;
+}
+.hl-color{
+  width:22px;height:22px;border-radius:4px;
+  cursor:pointer;border:2px solid transparent;
+  transition:.15s;flex-shrink:0;
+}
+.hl-color:hover{transform:scale(1.2);}
+.hl-color.active{border-color:#fff;transform:scale(1.15);}
+.hl-color[data-c="y"]{background:var(--hl-yellow);}
+.hl-color[data-c="g"]{background:var(--hl-green);}
+.hl-color[data-c="c"]{background:var(--hl-cyan);}
+.hl-color[data-c="p"]{background:var(--hl-pink);}
+.hl-color[data-c="o"]{background:var(--hl-orange);}
+
+.tool-btn{
+  display:flex;align-items:center;gap:5px;
+  background:var(--bg3);border:1px solid var(--border);
+  border-radius:var(--radius2);padding:6px 11px;
+  font-family:'Inter',sans-serif;font-size:12px;font-weight:500;
+  color:var(--text2);cursor:pointer;transition:.15s;white-space:nowrap;
+}
+.tool-btn:hover{border-color:var(--border2);color:var(--text);background:var(--bg4);}
+.tool-btn.danger:hover{border-color:#ff6b6b44;color:#ff6b6b;}
+
+/* PROGRESS DOTS */
+.dots-wrap{
+  display:flex;align-items:center;gap:4px;
+  max-width:200px;overflow:hidden;flex-wrap:wrap;
+}
+.dot{
+  width:7px;height:7px;border-radius:50%;
+  background:var(--bg4);border:1px solid var(--border2);
+  cursor:pointer;transition:.2s;flex-shrink:0;
+}
+.dot.done{background:var(--accent2);border-color:var(--accent2);}
+.dot.active{background:var(--accent);border-color:var(--accent);transform:scale(1.5);}
+
+/* NAV BUTTONS */
+.nav-btn{
+  display:flex;align-items:center;gap:6px;
+  background:var(--bg3);border:1px solid var(--border);
+  border-radius:var(--radius2);padding:7px 16px;
+  font-family:'Syne',sans-serif;font-size:13px;font-weight:700;
+  color:var(--text2);cursor:pointer;transition:.2s;
+}
+.nav-btn:hover:not(:disabled){border-color:var(--accent);color:var(--accent);}
+.nav-btn:disabled{opacity:.3;cursor:not-allowed;}
+.nav-btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;}
+.nav-btn.primary:hover{background:#7b72ff;}
+
+/* FONT SIZE */
+.fs-wrap{display:flex;align-items:center;gap:8px;}
+.fs-wrap input[type=range]{
+  width:80px;accent-color:var(--accent);cursor:pointer;
+}
+.fs-val{
+  font-family:'IBM Plex Mono',monospace;font-size:11px;
+  color:var(--text3);min-width:30px;
+}
+
+/* ── MODAL ── */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.75);
+  backdrop-filter:blur(4px);z-index:100;
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;transition:.2s;
+}
+.modal-overlay.open{opacity:1;pointer-events:all;}
+.modal{
+  background:var(--bg2);border:1px solid var(--border2);
+  border-radius:var(--radius);width:90%;max-width:560px;
+  max-height:90vh;overflow-y:auto;
+  box-shadow:0 20px 60px rgba(0,0,0,.6);
+  transform:translateY(20px);transition:.25s;
+}
+.modal-overlay.open .modal{transform:translateY(0);}
+.modal-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:18px 22px;border-bottom:1px solid var(--border);
+}
+.modal-title{
+  font-family:'Syne',sans-serif;font-size:16px;font-weight:700;
+  color:var(--text);
+}
+.modal-close{
+  width:28px;height:28px;border-radius:var(--radius2);
+  background:var(--bg3);border:1px solid var(--border);
+  cursor:pointer;color:var(--text2);font-size:16px;
+  display:flex;align-items:center;justify-content:center;
+  transition:.15s;
+}
+.modal-close:hover{background:var(--bg4);color:var(--text);}
+.modal-body{padding:22px;}
+.field{margin-bottom:18px;}
+.field label{
+  display:block;margin-bottom:6px;
+  font-family:'IBM Plex Mono',monospace;font-size:11px;
+  font-weight:600;letter-spacing:1.5px;color:var(--text3);text-transform:uppercase;
+}
+.field input,.field textarea,.field select{
+  width:100%;background:var(--bg3);border:1px solid var(--border);
+  border-radius:var(--radius2);padding:10px 14px;
+  font-family:'Inter',sans-serif;font-size:14px;color:var(--text);
+  outline:none;transition:.2s;resize:vertical;
+}
+.field input:focus,.field textarea:focus,.field select:focus{
+  border-color:var(--accent);background:var(--bg4);
+}
+.field input::placeholder,.field textarea::placeholder{color:var(--text3);}
+.field select option{background:var(--bg2);}
+.modal-footer{
+  display:flex;justify-content:flex-end;gap:10px;
+  padding:0 22px 22px;
+}
+.modal-btn{
+  padding:9px 22px;border-radius:var(--radius2);
+  font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+  cursor:pointer;border:1px solid var(--border);transition:.15s;
+}
+.modal-btn.cancel{background:var(--bg3);color:var(--text2);}
+.modal-btn.cancel:hover{background:var(--bg4);}
+.modal-btn.save{background:var(--accent);border-color:var(--accent);color:#fff;}
+.modal-btn.save:hover{background:#7b72ff;}
+
+/* TOAST */
+.toast{
+  position:fixed;bottom:28px;left:50%;
+  transform:translateX(-50%) translateY(20px);
+  background:var(--bg4);border:1px solid var(--border2);
+  color:var(--text);font-family:'Inter',sans-serif;font-size:13px;font-weight:500;
+  padding:10px 20px;border-radius:99px;
+  opacity:0;transition:.25s;pointer-events:none;z-index:200;
+  white-space:nowrap;box-shadow:0 4px 20px rgba(0,0,0,.5);
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* SHORTCUTS PANEL */
+.shortcuts{
+  position:fixed;bottom:80px;right:20px;
+  background:var(--bg2);border:1px solid var(--border2);
+  border-radius:var(--radius);padding:14px 18px;
+  font-family:'IBM Plex Mono',monospace;font-size:11px;
+  z-index:50;line-height:2;color:var(--text2);
+  min-width:220px;
+  opacity:0;pointer-events:none;transition:.2s;
+}
+.shortcuts.open{opacity:1;pointer-events:all;}
+.shortcuts h4{
+  font-family:'Syne',sans-serif;font-size:12px;font-weight:700;
+  color:var(--text);margin-bottom:8px;letter-spacing:1px;
+}
+.sc-row{display:flex;justify-content:space-between;gap:20px;}
+.sc-key{
+  background:var(--bg3);border:1px solid var(--border2);
+  border-radius:4px;padding:1px 6px;color:var(--accent);font-size:10px;
+}
+
+/* FULLSCREEN MODE */
+.fullscreen-mode .sidebar,
+.fullscreen-mode .topbar,
+.fullscreen-mode .toolbar,
+.fullscreen-mode .content-header{display:none!important;}
+.fullscreen-mode .content{background:var(--bg);}
+.fullscreen-mode .cards-area{padding:40px 60px;}
+.fullscreen-mode .card-body{font-size:calc(var(--font-size) + 4px);}
+
+/* RECORDING INDICATOR */
+.rec-dot{
+  width:8px;height:8px;border-radius:50%;
+  background:#ff4444;box-shadow:0 0 8px #ff4444;
+  animation:recblink 1s infinite;
+}
+@keyframes recblink{0%,100%{opacity:1;}50%{opacity:.3;}}
+
+/* TOUCH FEEDBACK */
+.q-item:active{background:var(--bg4);}
+
+/* RESPONSIVE */
+@media(max-width:640px){
+  .sidebar{position:fixed;top:0;bottom:0;left:0;z-index:50;width:280px!important;transform:translateX(-100%);transition:.3s;}
+  .sidebar.mobile-open{transform:translateX(0);}
+  .toolbar{padding:8px 12px;}
+  .cards-area{padding:16px;}
+  .topbar{padding:0 12px;gap:8px;}
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="logo"><div class="logo-dot"></div>INTERVIEW STUDIO</div>
+    <div class="search-wrap">
+      <span class="search-icon">⌕</span>
+      <input type="text" id="searchInput" placeholder="Search questions..." oninput="filterList()"/>
+    </div>
+    <div class="spacer"></div>
+    <div id="timerDisplay">00:00</div>
+    <button class="top-btn" onclick="toggleTimer()" id="timerBtn">▶ Start</button>
+    <button class="top-btn" onclick="exportData()">↑ Export</button>
+    <button class="top-btn" onclick="openImport()">↓ Import</button>
+    <button class="top-btn accent" onclick="toggleFullscreen()" id="fsBtn">⛶ Focus</button>
+    <button class="top-btn" onclick="toggleShortcuts()" id="scBtn">? Keys</button>
+  </header>
+
+  <!-- WORKSPACE -->
+  <div class="workspace">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-title">Questions</div>
+        <button class="add-btn" onclick="openAddModal()" title="Add Question">+</button>
+      </div>
+      <div class="q-list" id="qList"></div>
+    </aside>
+
+    <!-- CONTENT -->
+    <main class="content" id="contentArea">
+      <div class="content-header" id="contentHeader">
+        <span class="q-counter" id="qCounter">—</span>
+        <span class="q-topic" id="qTopicBadge" style="display:none"></span>
+        <div class="spacer"></div>
+        <button class="edit-qbtn" onclick="openEditModal()" id="editQBtn" style="display:none">✎ Edit</button>
+        <button class="done-toggle" onclick="toggleDone()" id="doneBtn" style="display:none">○ Mark Done</button>
+      </div>
+
+      <!-- Q&A CARDS -->
+      <div class="cards-area" id="cardsArea">
+        <div class="no-q" id="emptyState">
+          <div class="big">📋</div>
+          <h3>No Questions Yet</h3>
+          <p>Add your interview questions and answers to get started with your preparation.</p>
+          <button class="cta" onclick="openAddModal()">+ Add First Question</button>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- TOOLBAR -->
+  <div class="toolbar" id="toolbarEl">
+
+    <!-- SIDEBAR TOGGLE -->
+    <button class="tool-btn" onclick="toggleSidebar()" title="Toggle Sidebar">☰</button>
+    <div class="toolbar-sep"></div>
+
+    <!-- HIGHLIGHTER -->
+    <span class="toolbar-label">Highlighter</span>
+    <div class="hl-picker">
+      <div class="hl-color active" data-c="y" title="Yellow" onclick="setColor(this)"></div>
+      <div class="hl-color" data-c="g" title="Green" onclick="setColor(this)"></div>
+      <div class="hl-color" data-c="c" title="Cyan" onclick="setColor(this)"></div>
+      <div class="hl-color" data-c="p" title="Pink" onclick="setColor(this)"></div>
+      <div class="hl-color" data-c="o" title="Orange" onclick="setColor(this)"></div>
+    </div>
+    <button class="tool-btn" onclick="applyHighlight()" title="Highlight selected (H)">✦ Highlight</button>
+    <button class="tool-btn danger" onclick="clearHL()" title="Clear highlights (C)">✕ Clear HL</button>
+
+    <div class="toolbar-sep"></div>
+
+    <!-- FONT SIZE -->
+    <span class="toolbar-label">Size</span>
+    <div class="fs-wrap">
+      <input type="range" id="fsRange" min="13" max="30" value="18" oninput="setFontSize(this.value)"/>
+      <span class="fs-val" id="fsVal">18px</span>
+    </div>
+
+    <div class="toolbar-sep"></div>
+
+    <!-- PROGRESS DOTS -->
+    <div class="dots-wrap" id="dotsWrap"></div>
+
+    <div class="spacer"></div>
+
+    <!-- NAVIGATION -->
+    <button class="nav-btn" onclick="navigate(-1)" id="prevBtn" disabled>← Prev</button>
+    <button class="nav-btn primary" onclick="navigate(1)" id="nextBtn" disabled>Next →</button>
+
+  </div>
+
+</div>
+
+<!-- ADD/EDIT MODAL -->
+<div class="modal-overlay" id="addModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">Add Question</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label>Topic / Category</label>
+        <input type="text" id="fTopic" placeholder="e.g. Web Scraping, Python, HR..."/>
+      </div>
+      <div class="field">
+        <label>Question</label>
+        <textarea id="fQuestion" rows="3" placeholder="Enter your interview question..."></textarea>
+      </div>
+      <div class="field">
+        <label>Answer</label>
+        <textarea id="fAnswer" rows="6" placeholder="Write your answer here..."></textarea>
+      </div>
+      <div class="field">
+        <label>Notes (optional)</label>
+        <textarea id="fNotes" rows="2" placeholder="Key points to remember, tips..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="modal-btn cancel" onclick="closeModal()">Cancel</button>
+      <button class="modal-btn save" onclick="saveQ()">Save Question</button>
+    </div>
+  </div>
+</div>
+
+<!-- IMPORT MODAL -->
+<div class="modal-overlay" id="importModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Import Questions (JSON)</div>
+      <button class="modal-close" onclick="document.getElementById('importModal').classList.remove('open')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label>Paste JSON</label>
+        <textarea id="importJson" rows="10" placeholder='[{"topic":"Python","question":"What is...","answer":"It is...","notes":""}]'></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="modal-btn cancel" onclick="document.getElementById('importModal').classList.remove('open')">Cancel</button>
+      <button class="modal-btn save" onclick="importData()">Import</button>
+    </div>
+  </div>
+</div>
+
+<!-- SHORTCUTS -->
+<div class="shortcuts" id="shortcutsPanel">
+  <h4>Keyboard Shortcuts</h4>
+  <div class="sc-row"><span>Highlight selection</span><span class="sc-key">H</span></div>
+  <div class="sc-row"><span>Clear highlights</span><span class="sc-key">C</span></div>
+  <div class="sc-row"><span>Next question</span><span class="sc-key">→</span></div>
+  <div class="sc-row"><span>Previous</span><span class="sc-key">←</span></div>
+  <div class="sc-row"><span>Add question</span><span class="sc-key">A</span></div>
+  <div class="sc-row"><span>Focus mode</span><span class="sc-key">F</span></div>
+  <div class="sc-row"><span>Mark done</span><span class="sc-key">D</span></div>
+  <div class="sc-row"><span>Start/Stop timer</span><span class="sc-key">T</span></div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── STATE ──
+let qs = [];
+let cur = -1;
+let activeColor = 'y';
+let timerInt = null;
+let timerSec = 0;
+let isTimerOn = false;
+let editingIdx = -1;
+
+const STORE_KEY = 'aks_interview_studio_v2';
+
+// ── PERSISTENCE ──
+function save() {
+  localStorage.setItem(STORE_KEY, JSON.stringify(qs));
+}
+function load() {
+  try {
+    const d = localStorage.getItem(STORE_KEY);
+    if (d) qs = JSON.parse(d);
+  } catch(e) {}
+}
+
+// ── RENDER LIST ──
+function renderList(filter) {
+  const el = document.getElementById('qList');
+  const filtered = filter
+    ? qs.filter(q => (q.question + q.topic + q.answer).toLowerCase().includes(filter.toLowerCase()))
+    : qs;
+
+  if (!filtered.length) {
+    el.innerHTML = `<div class="empty-state"><div class="big">🔍</div><p>${filter ? 'No results' : 'Add questions with the + button'}</p></div>`;
+    return;
+  }
+  el.innerHTML = filtered.map((q, i) => {
+    const realIdx = qs.indexOf(q);
+    return `<div class="q-item${realIdx===cur?' active':''}${q.done?' done-item':''}" onclick="selectQ(${realIdx})" data-idx="${realIdx}">
+      <div class="q-item-num">${realIdx+1}</div>
+      <div style="flex:1;min-width:0">
+        <div class="q-item-text">${escHtml(q.question)}</div>
+        ${q.topic?`<div class="q-item-topic">${escHtml(q.topic)}</div>`:''}
+      </div>
+      <button class="q-item-del" onclick="deleteQ(event,${realIdx})">✕</button>
+    </div>`;
+  }).join('');
+}
+
+// ── RENDER CONTENT ──
+function renderContent() {
+  const ca = document.getElementById('cardsArea');
+  const es = document.getElementById('emptyState');
+
+  if (cur < 0 || !qs.length) {
+    ca.innerHTML = '';
+    ca.appendChild(es || makeEmptyState());
+    document.getElementById('qCounter').textContent = '—';
+    document.getElementById('qTopicBadge').style.display = 'none';
+    document.getElementById('doneBtn').style.display = 'none';
+    document.getElementById('editQBtn').style.display = 'none';
+    document.getElementById('prevBtn').disabled = true;
+    document.getElementById('nextBtn').disabled = true;
+    renderDots();
+    return;
+  }
+
+  const q = qs[cur];
+  document.getElementById('qCounter').textContent = `${cur+1} / ${qs.length}`;
+  const tb = document.getElementById('qTopicBadge');
+  if (q.topic) { tb.textContent = q.topic; tb.style.display = ''; }
+  else tb.style.display = 'none';
+
+  const db = document.getElementById('doneBtn');
+  db.style.display = '';
+  db.className = 'done-toggle' + (q.done?' marked':'');
+  db.innerHTML = q.done ? '✓ Done' : '○ Mark Done';
+  document.getElementById('editQBtn').style.display = '';
+  document.getElementById('prevBtn').disabled = cur === 0;
+  document.getElementById('nextBtn').disabled = cur === qs.length-1;
+
+  ca.innerHTML = `
+    <div class="card card-q">
+      <div class="card-label"><div class="card-label-dot"></div>Question</div>
+      <div class="card-body" id="qBody">${q.hl_q || escHtml(q.question)}</div>
+    </div>
+    <div class="card card-a">
+      <div class="card-label"><div class="card-label-dot"></div>Answer</div>
+      <div class="card-body" id="aBody">${q.hl_a || escHtml(q.answer)}</div>
+    </div>
+    ${q.notes?`<div class="card card-n">
+      <div class="card-label"><div class="card-label-dot"></div>Notes</div>
+      <div class="card-body" id="nBody">${escHtml(q.notes)}</div>
+    </div>`:''}
+  `;
+  renderDots();
+  renderList(document.getElementById('searchInput').value);
+}
+
+function renderDots() {
+  const w = document.getElementById('dotsWrap');
+  w.innerHTML = qs.map((q,i) =>
+    `<div class="dot${i===cur?' active':''}${q.done?' done':''}" title="Q${i+1}" onclick="selectQ(${i})"></div>`
+  ).join('');
+}
+
+// ── SELECT / NAVIGATE ──
+function selectQ(idx) {
+  cur = idx;
+  renderContent();
+}
+function navigate(dir) {
+  if (dir > 0 && cur < qs.length-1) { cur++; renderContent(); }
+  if (dir < 0 && cur > 0) { cur--; renderContent(); }
+}
+function filterList() {
+  renderList(document.getElementById('searchInput').value);
+}
+
+// ── ADD / EDIT / DELETE ──
+function openAddModal() {
+  editingIdx = -1;
+  document.getElementById('modalTitle').textContent = 'Add Question';
+  ['fTopic','fQuestion','fAnswer','fNotes'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('addModal').classList.add('open');
+  setTimeout(() => document.getElementById('fQuestion').focus(), 200);
+}
+function openEditModal() {
+  if (cur < 0) return;
+  editingIdx = cur;
+  const q = qs[cur];
+  document.getElementById('modalTitle').textContent = 'Edit Question';
+  document.getElementById('fTopic').value = q.topic || '';
+  document.getElementById('fQuestion').value = q.question || '';
+  document.getElementById('fAnswer').value = q.answer || '';
+  document.getElementById('fNotes').value = q.notes || '';
+  document.getElementById('addModal').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('addModal').classList.remove('open');
+}
+function saveQ() {
+  const q = document.getElementById('fQuestion').value.trim();
+  const a = document.getElementById('fAnswer').value.trim();
+  if (!q) { showToast('Question field is required!'); return; }
+  const obj = {
+    topic: document.getElementById('fTopic').value.trim(),
+    question: q,
+    answer: a,
+    notes: document.getElementById('fNotes').value.trim(),
+    done: false,
+    hl_q: '', hl_a: ''
+  };
+  if (editingIdx >= 0) {
+    obj.done = qs[editingIdx].done;
+    qs[editingIdx] = obj;
+    showToast('Question updated ✓');
+  } else {
+    qs.push(obj);
+    cur = qs.length - 1;
+    showToast('Question added ✓');
+  }
+  save();
+  closeModal();
+  renderContent();
+}
+function deleteQ(e, idx) {
+  e.stopPropagation();
+  if (!confirm('Delete this question?')) return;
+  qs.splice(idx, 1);
+  if (cur >= qs.length) cur = qs.length - 1;
+  save();
+  renderContent();
+  showToast('Deleted');
+}
+function toggleDone() {
+  if (cur < 0) return;
+  qs[cur].done = !qs[cur].done;
+  save();
+  renderContent();
+  showToast(qs[cur]?.done ? '✓ Marked Done' : 'Unmarked');
+}
+
+// ── HIGHLIGHTER ──
+function setColor(el) {
+  document.querySelectorAll('.hl-color').forEach(e => e.classList.remove('active'));
+  el.classList.add('active');
+  activeColor = el.dataset.c;
+}
+
+function applyHighlight() {
+  const sel = window.getSelection();
+  if (!sel || sel.isCollapsed) { showToast('Select text first!'); return; }
+  const range = sel.getRangeAt(0);
+
+  // check it's inside a card body
+  const inQ = document.getElementById('qBody')?.contains(range.commonAncestorContainer);
+  const inA = document.getElementById('aBody')?.contains(range.commonAncestorContainer);
+  if (!inQ && !inA) { showToast('Highlight inside Question or Answer area'); return; }
+
+  const mark = document.createElement('mark');
+  mark.className = 'hl-' + activeColor;
+
+  try {
+    range.surroundContents(mark);
+  } catch(e) {
+    // partial selection across elements: extract and re-insert
+    const frag = range.extractContents();
+    mark.appendChild(frag);
+    range.insertNode(mark);
+  }
+  sel.removeAllRanges();
+
+  // save highlights
+  if (inQ) qs[cur].hl_q = document.getElementById('qBody').innerHTML;
+  if (inA) qs[cur].hl_a = document.getElementById('aBody').innerHTML;
+  save();
+  showToast('✦ Highlighted!');
+}
+
+function clearHL() {
+  if (cur < 0) return;
+  qs[cur].hl_q = '';
+  qs[cur].hl_a = '';
+  save();
+  renderContent();
+  showToast('Highlights cleared');
+}
+
+// ── TIMER ──
+function toggleTimer() {
+  const btn = document.getElementById('timerBtn');
+  if (isTimerOn) {
+    clearInterval(timerInt);
+    isTimerOn = false;
+    btn.innerHTML = '▶ Start';
+    const dot = btn.querySelector('.rec-dot');
+    if (dot) dot.remove();
+  } else {
+    timerSec = 0;
+    updateTimerDisplay();
+    timerInt = setInterval(() => { timerSec++; updateTimerDisplay(); }, 1000);
+    isTimerOn = true;
+    btn.innerHTML = '<div class="rec-dot"></div> Stop';
+  }
+}
+function updateTimerDisplay() {
+  const m = String(Math.floor(timerSec/60)).padStart(2,'0');
+  const s = String(timerSec%60).padStart(2,'0');
+  document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+}
+
+// ── FULLSCREEN / FOCUS MODE ──
+function toggleFullscreen() {
+  const app = document.getElementById('app');
+  const btn = document.getElementById('fsBtn');
+  if (app.classList.contains('fullscreen-mode')) {
+    app.classList.remove('fullscreen-mode');
+    btn.textContent = '⛶ Focus';
+    showToast('Focus mode off');
+    if (document.exitFullscreen) document.exitFullscreen().catch(()=>{});
+  } else {
+    app.classList.add('fullscreen-mode');
+    btn.textContent = '✕ Exit Focus';
+    showToast('Focus mode — press F or click Exit Focus to return');
+    if (document.documentElement.requestFullscreen) {
+      document.documentElement.requestFullscreen().catch(()=>{});
+    }
+  }
+}
+
+// ── SIDEBAR TOGGLE ──
+function toggleSidebar() {
+  const sb = document.getElementById('sidebar');
+  if (window.innerWidth <= 640) {
+    sb.classList.toggle('mobile-open');
+    sb.classList.remove('collapsed');
+  } else {
+    sb.classList.toggle('collapsed');
+  }
+}
+
+// ── SHORTCUTS PANEL ──
+function toggleShortcuts() {
+  document.getElementById('shortcutsPanel').classList.toggle('open');
+}
+
+// ── EXPORT / IMPORT ──
+function exportData() {
+  const clean = qs.map(q => ({topic:q.topic,question:q.question,answer:q.answer,notes:q.notes}));
+  const blob = new Blob([JSON.stringify(clean, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'interview_questions.json';
+  a.click();
+  showToast('Exported ✓');
+}
+function openImport() {
+  document.getElementById('importJson').value = '';
+  document.getElementById('importModal').classList.add('open');
+}
+function importData() {
+  try {
+    const data = JSON.parse(document.getElementById('importJson').value);
+    if (!Array.isArray(data)) throw new Error();
+    const newQs = data.map(d => ({
+      topic: d.topic||'',
+      question: d.question||'',
+      answer: d.answer||'',
+      notes: d.notes||'',
+      done: false, hl_q:'', hl_a:''
+    })).filter(d => d.question);
+    qs = [...qs, ...newQs];
+    if (cur < 0 && qs.length) cur = 0;
+    save();
+    renderContent();
+    document.getElementById('importModal').classList.remove('open');
+    showToast(`Imported ${newQs.length} questions ✓`);
+  } catch(e) {
+    showToast('Invalid JSON format!');
+  }
+}
+
+// ── FONT SIZE ──
+function setFontSize(val) {
+  document.documentElement.style.setProperty('--font-size', val+'px');
+  document.getElementById('fsVal').textContent = val+'px';
+}
+
+// ── TOAST ──
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ── HELPERS ──
+function escHtml(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+}
+
+// ── KEYBOARD SHORTCUTS ──
+document.addEventListener('keydown', e => {
+  if (['INPUT','TEXTAREA'].includes(e.target.tagName)) return;
+  if (e.key === 'ArrowRight') navigate(1);
+  else if (e.key === 'ArrowLeft') navigate(-1);
+  else if (e.key.toLowerCase() === 'h') applyHighlight();
+  else if (e.key.toLowerCase() === 'c') clearHL();
+  else if (e.key.toLowerCase() === 'a') openAddModal();
+  else if (e.key.toLowerCase() === 'f') toggleFullscreen();
+  else if (e.key.toLowerCase() === 'd') toggleDone();
+  else if (e.key.toLowerCase() === 't') toggleTimer();
+  else if (e.key === 'Escape') {
+    document.getElementById('addModal').classList.remove('open');
+    document.getElementById('importModal').classList.remove('open');
+    document.getElementById('shortcutsPanel').classList.remove('open');
+    if (document.getElementById('app').classList.contains('fullscreen-mode')) toggleFullscreen();
+  }
+});
+
+// ── TOUCH: swipe to navigate ──
+let touchStartX = 0;
+document.getElementById('contentArea').addEventListener('touchstart', e => {
+  touchStartX = e.changedTouches[0].screenX;
+}, {passive:true});
+document.getElementById('contentArea').addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].screenX - touchStartX;
+  if (Math.abs(dx) > 60) navigate(dx < 0 ? 1 : -1);
+}, {passive:true});
+
+// close modal on overlay click
+document.getElementById('addModal').addEventListener('click', e => {
+  if (e.target === e.currentTarget) closeModal();
+});
+document.getElementById('importModal').addEventListener('click', e => {
+  if (e.target === e.currentTarget) document.getElementById('importModal').classList.remove('open');
+});
+
+// ── INIT ──
+load();
+if (qs.length) cur = 0;
+renderContent();
+</script>
+</body>
+</html>
